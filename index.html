@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayan Karim — Principal Creative Technologist & Systems Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-primary: #09090b;
+      --bg-secondary: #111114;
+      --bg-card: #141418;
+      --text-primary: #f4f4f0;
+      --text-muted: #a1a1aa;
+      --border-hairline: rgba(255, 255, 255, 0.10);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-glow: rgba(59, 130, 246, 0.35);
+    }
+    body.theme-light {
+      --bg-primary: #f6f4ef;
+      --bg-secondary: #edeae2;
+      --bg-card: #ffffff;
+      --text-primary: #111110;
+      --text-muted: #57534e;
+      --border-hairline: rgba(17, 17, 16, 0.12);
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+    }
+    .surface-secondary {
+      background-color: var(--bg-secondary);
+      border-color: var(--border-hairline);
+    }
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+    .hairline-all { border: 1px solid var(--border-hairline); }
+    .text-muted-custom { color: var(--text-muted); }
+    .accent-text { color: var(--accent); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent); }
+
+    /* Scroll progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #a855f7);
+      z-index: 90;
+      transition: width 0.08s linear;
+    }
+
+    /* Subtle spotlight cursor */
+    #cursor-spotlight {
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 68%);
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      body.fx-cursor #cursor-spotlight { opacity: 1; }
+    }
+
+    /* Project Card Hover Reveal */
+    .project-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+    }
+    .project-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 24px 48px -18px rgba(0,0,0,0.45);
+    }
+    .project-card .project-img {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    }
+    .project-card:hover .project-img,
+    .project-card.is-revealed .project-img {
+      transform: scale(1.06);
+      filter: brightness(0.45) saturate(1.1);
+    }
+    .project-hover-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      background: linear-gradient(180deg, rgba(9,9,11,0.12) 0%, rgba(9,9,11,0.78) 45%, rgba(9,9,11,0.96) 100%);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      color: #f4f4f0;
+    }
+    .project-card:hover .project-hover-overlay,
+    .project-card:focus-within .project-hover-overlay,
+    .project-card.is-revealed .project-hover-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Editorial reveal animation */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(161, 161, 170, 0.45); }
+
+    /* Portrait editorial frame */
+    .portrait-frame {
+      transition: transform 0.25s ease-out;
+      transform-style: preserve-3d;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 fx-cursor">
+  <div id="scroll-progress"></div>
+  <div id="cursor-spotlight"></div>
+
+  <!-- Top Navigation -->
+  <header id="main-header" class="fixed top-0 inset-x-0 z-50 backdrop-blur-xl hairline-b transition-colors duration-300" style="background-color: color-mix(in srgb, var(--bg-primary) 78%, transparent);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#hero" id="nav-brand-link" class="flex items-center gap-3 group shrink-0">
+        <span id="nav-monogram" class="w-9 h-9 rounded-lg flex items-center justify-center font-mono text-xs font-semibold tracking-wider text-white accent-bg shadow-sm">AK</span>
+        <div class="hidden sm:block leading-tight">
+          <div id="nav-name" class="text-sm font-semibold tracking-tight">Ayan Karim</div>
+          <div id="nav-role-mini" class="text-[11px] font-mono text-muted-custom">Creative Technologist</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav id="public-nav-links" class="hidden md:flex items-center gap-7 text-sm font-medium">
+        <a href="#work" class="text-muted-custom hover:text-current transition-colors">Work</a>
+        <a href="#about" class="text-muted-custom hover:text-current transition-colors">About</a>
+        <a href="#skills" class="text-muted-custom hover:text-current transition-colors">Skills</a>
+        <a href="#contact" class="text-muted-custom hover:text-current transition-colors">Contact</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" id="cmd-palette-btn" title="Command Palette (Ctrl+K)" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg hairline-all text-xs font-mono text-muted-custom hover:text-current transition-colors">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span>Jump</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-white/10">⌘K</kbd>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" aria-label="Toggle Light/Dark Theme" class="p-2 rounded-lg hairline-all text-muted-custom hover:text-current transition-colors">
+          <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden"></i>
+          <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
+        </button>
+
+        <button type="button" id="admin-toggle-btn" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium text-white accent-bg hover:opacity-90 transition-all shadow-sm">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span id="admin-toggle-label">Admin Panel</span>
+        </button>
+
+        <button type="button" id="mobile-menu-btn" aria-label="Open Menu" class="md:hidden p-2 rounded-lg hairline-all text-muted-custom hover:text-current">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden hairline-t px-4 py-4 space-y-2" style="background-color: var(--bg-primary);">
+      <a href="#work" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">Work</a>
+      <a href="#about" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">About</a>
+      <a href="#skills" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">Skills</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">Contact</a>
+    </div>
+  </header>
+
+  <!-- ==================== PUBLIC PORTFOLIO VIEW ==================== -->
+  <main id="public-view" class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden hairline-b">
+      <!-- Three.js WebGL Canvas -->
+      <canvas id="webgl-hero-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <!-- Left Editorial Column -->
+          <div class="lg:col-span-7 space-y-7">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full hairline-all backdrop-blur-md text-xs font-mono" style="background-color: color-mix(in srgb, var(--bg-card) 75%, transparent);">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span id="hero-availability">Available for Q1/Q2 2027 Commissions</span>
+              <span class="text-muted-custom">•</span>
+              <span id="hero-location" class="text-muted-custom">Dhaka / Remote</span>
+            </div>
+
+            <div class="space-y-4">
+              <p class="font-mono text-xs uppercase tracking-[0.22em] accent-text" id="hero-eyebrow">Principal Product Engineer & Creative Technologist</p>
+              <h1 id="hero-headline" class="font-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.98] tracking-tight">
+                Engineering <span class="italic font-normal accent-text">intelligent</span> interfaces at the edge of web &amp; AI.
+              </h1>
+              <p id="hero-subheadline" class="text-base sm:text-lg text-muted-custom max-w-2xl leading-relaxed">
+                I design and ship resilient distributed systems, spatial WebGL experiences, and human-centered AI products where architectural clarity meets sub-50ms craft.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a href="#work" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-semibold text-white accent-bg hover:opacity-90 transition-all shadow-lg">
+                <span>Explore Selected Work</span>
+                <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+              </a>
+              <a href="#contact" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-semibold hairline-all hover:border-current transition-all backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 65%, transparent);">
+                <span>Start a Conversation</span>
+              </a>
+              <button type="button" id="hero-admin-cta" class="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl text-xs font-mono text-muted-custom hover:text-current transition-colors">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                <span>Customize in Admin</span>
+              </button>
+            </div>
+
+            <!-- Telemetry Metrics Strip -->
+            <div id="hero-metrics" class="grid grid-cols-3 gap-4 pt-6 hairline-t max-w-xl">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Right Portrait Column -->
+          <div class="lg:col-span-5 flex justify-center lg:justify-end">
+            <div id="portrait-tilt-card" class="portrait-frame relative w-full max-w-sm sm:max-w-md">
+              <!-- Architectural corner marks -->
+              <div class="absolute -top-3 -left-3 font-mono text-xs text-muted-custom select-none">+</div>
+              <div class="absolute -top-3 -right-3 font-mono text-xs text-muted-custom select-none">+</div>
+              <div class="absolute -bottom-3 -left-3 font-mono text-xs text-muted-custom select-none">+</div>
+              <div class="absolute -bottom-3 -right-3 font-mono text-xs text-muted-custom select-none">+</div>
+
+              <div class="surface-card rounded-2xl p-3 shadow-2xl">
+                <div class="relative rounded-xl overflow-hidden bg-white aspect-[4/4.6]">
+                  <img id="hero-portrait-img" src="/assets/img-1.png" alt="Portfolio Portrait" class="w-full h-full object-cover object-top" />
+                  <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent pointer-events-none"></div>
+                  <div class="absolute bottom-3 inset-x-3 flex items-center justify-between text-white">
+                    <div>
+                      <div id="portrait-caption-name" class="text-sm font-semibold tracking-tight">Ayan Karim</div>
+                      <div id="portrait-caption-sub" class="text-[11px] font-mono text-white/80">PORTRAIT_01.RAW • STUDIO</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider bg-white/15 backdrop-blur-md border border-white/25">Verified</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELECTED WORK SECTION -->
+    <section id="work" class="py-24 sm:py-32 hairline-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal-up">
+          <div class="space-y-3">
+            <div class="font-mono text-xs uppercase tracking-[0.2em] accent-text">01 / Selected Index</div>
+            <h2 class="font-serif text-4xl sm:text-5xl tracking-tight">Crafted Systems &amp; Digital Products</h2>
+            <p class="text-sm sm:text-base text-muted-custom max-w-xl">Hover any project card to reveal its architectural brief, or click to inspect the full case study.</p>
+          </div>
+          <!-- Category Filter Chips -->
+          <div id="project-filter-chips" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Project Grid -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-7">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT & TIMELINE SECTION -->
+    <section id="about" class="py-24 sm:py-32 hairline-b surface-secondary">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div class="lg:col-span-5 space-y-6 reveal-up">
+            <div class="font-mono text-xs uppercase tracking-[0.2em] accent-text">02 / Editorial Profile</div>
+            <h2 class="font-serif text-4xl sm:text-5xl tracking-tight leading-[1.05]">Precision engineering with an editorial eye.</h2>
+            <blockquote id="about-quote" class="pl-4 border-l-2 accent-border italic font-serif text-xl sm:text-2xl leading-snug">
+              "Great software feels inevitable—quiet in its complexity, unmistakable in its craft."
+            </blockquote>
+            <div id="about-bio-container" class="space-y-4 text-sm sm:text-base text-muted-custom leading-relaxed">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="pt-2 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full overflow-hidden hairline-all bg-white shrink-0">
+                <img id="about-mini-avatar" src="/assets/img-1.png" alt="Avatar" class="w-full h-full object-cover object-top" />
+              </div>
+              <div>
+                <div id="about-sig-name" class="text-sm font-semibold">Ayan Karim</div>
+                <div id="about-sig-role" class="text-xs font-mono text-muted-custom">Principal Engineer &amp; Designer</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6 reveal-up">
+            <div class="flex items-center justify-between">
+              <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-muted-custom">Experience Ledger</h3>
+              <span class="font-mono text-xs text-muted-custom" id="timeline-count">04 Roles</span>
+            </div>
+            <div id="about-timeline" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS & CAPABILITY RADAR SECTION -->
+    <section id="skills" class="py-24 sm:py-32 hairline-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="space-y-3 mb-12 reveal-up">
+          <div class="font-mono text-xs uppercase tracking-[0.2em] accent-text">03 / Technical Stack</div>
+          <h2 class="font-serif text-4xl sm:text-5xl tracking-tight">Capabilities &amp; Architecture</h2>
+          <p class="text-sm sm:text-base text-muted-custom max-w-2xl">Full-spectrum execution from low-level WebGL shaders and distributed AI pipelines to editorial design systems.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Radar Chart Card -->
+          <div class="lg:col-span-5 surface-card rounded-2xl p-6 reveal-up">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold">Capability Telemetry</h3>
+                <p class="text-xs font-mono text-muted-custom">Live Radar Matrix (0–100)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-mono accent-soft-bg accent-text">Realtime</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="skills-radar-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Skill Groups -->
+          <div id="skills-groups-grid" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 reveal-up">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="py-24 sm:py-32 surface-secondary">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-5 space-y-6 reveal-up">
+            <div class="font-mono text-xs uppercase tracking-[0.2em] accent-text">04 / Initiate Contact</div>
+            <h2 class="font-serif text-4xl sm:text-5xl tracking-tight leading-[1.05]">Let’s build something remarkable.</h2>
+            <p class="text-sm sm:text-base text-muted-custom leading-relaxed">
+              Open for select advisory roles, founding engineering partnerships, and bespoke interactive web architecture. Every inquiry lands directly in the Admin Inbox.
+            </p>
+
+            <div class="surface-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-mono text-muted-custom uppercase">Direct Email</div>
+                  <div id="contact-display-email" class="text-sm font-medium mt-0.5">hello@ayankarim.dev</div>
+                </div>
+                <button type="button" id="copy-email-btn" class="px-3 py-1.5 rounded-lg hairline-all text-xs font-mono hover:border-current transition-colors inline-flex items-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <div class="hairline-t pt-4 flex items-center justify-between text-xs font-mono text-muted-custom">
+                <span>Response SLA</span>
+                <span class="text-emerald-400">&lt; 24 Hours</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-8 reveal-up">
+            <form id="contact-form" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="cf-name" class="block text-xs font-mono uppercase tracking-wider text-muted-custom mb-2">Your Name</label>
+                  <input id="cf-name" type="text" required placeholder="Elena Rostova" class="w-full px-4 py-3 rounded-xl hairline-all bg-transparent text-sm focus:outline-none focus:border-blue-500 transition-colors" />
+                </div>
+                <div>
+                  <label for="cf-email" class="block text-xs font-mono uppercase tracking-wider text-muted-custom mb-2">Email Address</label>
+                  <input id="cf-email" type="email" required placeholder="elena@studio.io" class="w-full px-4 py-3 rounded-xl hairline-all bg-transparent text-sm focus:outline-none focus:border-blue-500 transition-colors" />
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-xs font-mono uppercase tracking-wider text-muted-custom mb-2">Project Scope</span>
+                <div id="cf-scope-chips" class="flex flex-wrap gap-2">
+                  <button type="button" data-scope="AI & Systems" class="scope-chip px-3 py-1.5 rounded-lg text-xs font-medium hairline-all accent-soft-bg accent-text accent-border">AI &amp; Systems</button>
+                  <button type="button" data-scope="Spatial Web / 3D" class="scope-chip px-3 py-1.5 rounded-lg text-xs font-medium hairline-all text-muted-custom">Spatial Web / 3D</button>
+                  <button type="button" data-scope="Product Design" class="scope-chip px-3 py-1.5 rounded-lg text-xs font-medium hairline-all text-muted-custom">Product Design</button>
+                  <button type="button" data-scope="Advisory" class="scope-chip px-3 py-1.5 rounded-lg text-xs font-medium hairline-all text-muted-custom">Advisory</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="cf-message" class="block text-xs font-mono uppercase tracking-wider text-muted-custom mb-2">Brief &amp; Timeline</label>
+                <textarea id="cf-message" rows="4" required placeholder="Tell me about what you're building, target launch window, and key goals..." class="w-full px-4 py-3 rounded-xl hairline-all bg-transparent text-sm focus:outline-none focus:border-blue-500 transition-colors resize-none"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <span class="text-xs font-mono text-muted-custom">Encrypted local submission • Stored in Admin Inbox</span>
+                <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white accent-bg hover:opacity-90 transition-all shadow-md">
+                  <span>Send Dispatch</span>
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLISHED EDITORIAL FOOTER -->
+    <footer class="hairline-t py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 hairline-b">
+          <div class="md:col-span-5 space-y-3">
+            <div class="flex items-center gap-3">
+              <span id="footer-monogram" class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-semibold text-white accent-bg">AK</span>
+              <span id="footer-name" class="font-semibold tracking-tight">Ayan Karim</span>
+            </div>
+            <p id="footer-tagline" class="text-sm text-muted-custom max-w-sm leading-relaxed">
+              Independent creative technologist &amp; systems architect crafting next-generation web software.
+            </p>
+          </div>
+
+          <div class="md:col-span-2 space-y-2.5">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-muted-custom">Index</div>
+            <ul class="space-y-2 text-sm">
+              <li><a href="#hero" class="text-muted-custom hover:text-current transition-colors">Overview</a></li>
+              <li><a href="#work" class="text-muted-custom hover:text-current transition-colors">Selected Work</a></li>
+              <li><a href="#about" class="text-muted-custom hover:text-current transition-colors">About</a></li>
+              <li><a href="#skills" class="text-muted-custom hover:text-current transition-colors">Capabilities</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-2 space-y-2.5">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-muted-custom">Connect</div>
+            <ul id="footer-socials" class="space-y-2 text-sm">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+
+          <div class="md:col-span-3 space-y-3">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-muted-custom">System &amp; Studio</div>
+            <div class="text-xs font-mono text-muted-custom">Local Time: <span id="footer-clock" class="text-current">--:--:--</span></div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" id="footer-open-admin" aria-label="Admin">admin</button>
+              <a href="#hero" class="px-3 py-1.5 rounded-lg hairline-all text-xs font-mono hover:border-current transition-colors inline-flex items-center gap-1">
+                <span>Top</span>
+                <i data-lucide="arrow-up" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-muted-custom">
+          <div>© <span id="footer-year">2026</span> <span id="footer-copy-name">Ayan Karim</span>. All rights reserved.</div>
+          <div>Built with WebGL2 • Three.js • Chart.js • Live CMS</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== SEPARATE ADMIN PANEL VIEW ==================== -->
+  <section id="admin-view" class="hidden min-h-screen pt-20 pb-16 relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Admin Header Bar -->
+      <div class="surface-card rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl accent-soft-bg accent-text flex items-center justify-center">
+            <i data-lucide="terminal" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold tracking-tight">Portfolio Admin Studio</h1>
+            <p class="text-xs font-mono text-muted-custom">Live CMS • Changes auto-save &amp; sync to public site</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="admin-export-btn" class="px-3.5 py-2 rounded-xl hairline-all text-xs font-mono hover:border-current transition-colors inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export JSON</span>
+          </button>
+          <label class="px-3.5 py-2 rounded-xl hairline-all text-xs font-mono hover:border-current transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Import JSON</span>
+            <input type="file" id="admin-import-input" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="admin-reset-btn" class="px-3.5 py-2 rounded-xl hairline-all text-xs font-mono text-rose-400 hover:border-rose-400 transition-colors">Reset Defaults</button>
+          <button type="button" id="admin-back-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white accent-bg hover:opacity-90 transition-all inline-flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span>View Live Site</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Sidebar Tabs -->
+        <aside class="lg:col-span-3 surface-card rounded-2xl p-3 space-y-1">
+          <button type="button" data-admin-tab="profile" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left accent-soft-bg accent-text">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span>Profile &amp; Photo</span>
+          </button>
+          <button type="button" data-admin-tab="projects" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-muted-custom hover:text-current">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Projects</span>
+            <span id="admin-projects-badge" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/10">4</span>
+          </button>
+          <button type="button" data-admin-tab="about" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-muted-custom hover:text-current">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>About &amp; Timeline</span>
+          </button>
+          <button type="button" data-admin-tab="skills" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-muted-custom hover:text-current">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>Skills &amp; Radar</span>
+          </button>
+          <button type="button" data-admin-tab="appearance" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-muted-custom hover:text-current">
+            <i data-lucide="palette" class="w-4 h-4"></i>
+            <span>Theme &amp; FX</span>
+          </button>
+          <button type="button" data-admin-tab="inbox" class="admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left text-muted-custom hover:text-current">
+            <i data-lucide="inbox" class="w-4 h-4"></i>
+            <span>Contact Inbox</span>
+            <span id="admin-inbox-badge" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/10">0</span>
+          </button>
+        </aside>
+
+        <!-- Admin Content Area -->
+        <div class="lg:col-span-9 surface-card rounded-2xl p-6 sm:p-8">
+          <!-- TAB 1: PROFILE & PHOTO -->
+          <div id="admin-panel-profile" class="admin-panel space-y-6">
+            <div class="flex items-center justify-between hairline-b pb-4">
+              <div>
+                <h2 class="text-base font-semibold">Profile, Hero &amp; Portrait</h2>
+                <p class="text-xs text-muted-custom">Update your identity, headline, KPIs, and studio portrait.</p>
+              </div>
+            </div>
+
+            <!-- Photo Uploader -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center p-4 rounded-xl hairline-all">
+              <div class="sm:col-span-4 flex justify-center">
+                <div class="w-32 h-36 rounded-xl overflow-hidden bg-white hairline-all">
+                  <img id="admin-photo-preview" src="/assets/img-1.png" alt="Admin Portrait Preview" class="w-full h-full object-cover object-top" />
+                </div>
+              </div>
+              <div class="sm:col-span-8 space-y-3">
+                <div class="text-sm font-medium">Portfolio Portrait Photo</div>
+                <p class="text-xs text-muted-custom">Upload a new PNG/JPG portrait from your device, or restore your original studio photo.</p>
+                <div class="flex flex-wrap gap-2.5">
+                  <label class="px-4 py-2 rounded-lg text-xs font-semibold text-white accent-bg cursor-pointer hover:opacity-90 transition-opacity inline-flex items-center gap-2">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                    <span>Upload New Photo</span>
+                    <input type="file" id="admin-photo-input" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" id="admin-photo-reset" class="px-4 py-2 rounded-lg hairline-all text-xs font-mono hover:border-current transition-colors">Restore Original Photo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-muted-custom mb-1.5">Full Name</label>
+                <input id="adm-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-muted-custom mb-1.5">Monogram (2-3 chars)</label>
+                <input id="adm-monogram" type="text" maxlength="3" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-muted-custom mb-1.5">Role / Eyebrow</label>
+                <input id="adm-role" type="text" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-muted-custom mb-1.5">Location</label>
+                <input id="adm-location" type="text" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-muted-custom mb-1.5">Availability Status</label>
+                <input id="adm-availability" type="text" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-muted-custom mb-1.5">Contact Email</label>
+                <input id="adm-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-muted-custom mb-1.5">Hero Headline</label>
+              <input id="adm-headline" type="text" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-muted-custom mb-1.5">Hero Subheadline</label>
+              <textarea id="adm-subheadline" rows="3" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm"></textarea>
+            </div>
+
+            <div class="space-y-3">
+              <div class="text-xs font-mono uppercase text-muted-custom">Hero Telemetry Metrics (3 Slots)</div>
+              <div id="adm-metrics-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: PROJECTS -->
+          <div id="admin-panel-projects" class="admin-panel hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 hairline-b pb-4">
+              <div>
+                <h2 class="text-base font-semibold">Projects CMS</h2>
+                <p class="text-xs text-muted-custom">Add, edit, reorder, or remove portfolio case studies.</p>
+              </div>
+              <button type="button" id="adm-add-project-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white accent-bg hover:opacity-90 inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>New Project</span>
+              </button>
+            </div>
+            <div id="adm-projects-list" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB 3: ABOUT & TIMELINE -->
+          <div id="admin-panel-about" class="admin-panel hidden space-y-6">
+            <div class="hairline-b pb-4">
+              <h2 class="text-base font-semibold">About &amp; Experience Ledger</h2>
+              <p class="text-xs text-muted-custom">Edit your editorial quote, biography paragraphs, and career timeline.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-muted-custom mb-1.5">Editorial Quote</label>
+              <input id="adm-quote" type="text" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-muted-custom mb-1.5">Biography (Separate paragraphs with a blank line)</label>
+              <textarea id="adm-bio" rows="5" class="w-full px-3.5 py-2.5 rounded-xl hairline-all bg-transparent text-sm"></textarea>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <div class="text-xs font-mono uppercase text-muted-custom">Timeline Entries</div>
+              <button type="button" id="adm-add-timeline-btn" class="px-3 py-1.5 rounded-lg hairline-all text-xs font-mono hover:border-current">+ Add Role</button>
+            </div>
+            <div id="adm-timeline-list" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB 4: SKILLS & RADAR -->
+          <div id="admin-panel-skills" class="admin-panel hidden space-y-6">
+            <div class="hairline-b pb-4">
+              <h2 class="text-base font-semibold">Skills &amp; Radar Telemetry</h2>
+              <p class="text-xs text-muted-custom">Tune your Chart.js radar scores and edit skill categories.</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="text-xs font-mono uppercase text-muted-custom">Capability Radar Axes (0–100)</div>
+              <div id="adm-radar-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 hairline-t">
+              <div class="text-xs font-mono uppercase text-muted-custom">Skill Categories</div>
+              <button type="button" id="adm-add-skillgroup-btn" class="px-3 py-1.5 rounded-lg hairline-all text-xs font-mono hover:border-current">+ Add Category</button>
+            </div>
+            <div id="adm-skillgroups-list" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- TAB 5: APPEARANCE & FX -->
+          <div id="admin-panel-appearance" class="admin-panel hidden space-y-6">
+            <div class="hairline-b pb-4">
+              <h2 class="text-base font-semibold">Theme &amp; Cutting-Edge Visual FX</h2>
+              <p class="text-xs text-muted-custom">Control color mode, accent palette, WebGL shaders, and interactive motion.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="p-4 rounded-xl hairline-all space-y-3">
+                <div class="text-sm font-medium">Editorial Surface Mode</div>
+                <div class="flex gap-2">
+                  <button type="button" id="adm-theme-dark" class="flex-1 py-2.5 rounded-lg hairline-all text-xs font-mono">Obsidian Dark</button>
+                  <button type="button" id="adm-theme-light" class="flex-1 py-2.5 rounded-lg hairline-all text-xs font-mono">Paper Light</button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl hairline-all space-y-3">
+                <div class="text-sm font-medium">Accent Color</div>
+                <div class="flex flex-wrap gap-2.5" id="adm-accent-swatches">
+                  <button type="button" data-accent="#3b82f6" class="w-8 h-8 rounded-full bg-blue-500 ring-2 ring-offset-2 ring-offset-black/20 ring-transparent"></button>
+                  <button type="button" data-accent="#10b981" class="w-8 h-8 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-offset-black/20 ring-transparent"></button>
+                  <button type="button" data-accent="#f59e0b" class="w-8 h-8 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-offset-black/20 ring-transparent"></button>
+                  <button type="button" data-accent="#e11d48" class="w-8 h-8 rounded-full bg-rose-600 ring-2 ring-offset-2 ring-offset-black/20 ring-transparent"></button>
+                  <button type="button" data-accent="#8b5cf6" class="w-8 h-8 rounded-full bg-violet-500 ring-2 ring-offset-2 ring-offset-black/20 ring-transparent"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <label class="flex items-center justify-between p-4 rounded-xl hairline-all cursor-pointer">
+                <div>
+                  <div class="text-sm font-medium">Three.js 3D WebGL Neural Field</div>
+                  <div class="text-xs text-muted-custom">Interactive 3D particle &amp; lattice shader in Hero section</div>
+                </div>
+                <input id="adm-fx-webgl" type="checkbox" class="w-4 h-4 accent-blue-500" />
+              </label>
+
+              <label class="flex items-center justify-between p-4 rounded-xl hairline-all cursor-pointer">
+                <div>
+                  <div class="text-sm font-medium">Ambient Cursor Spotlight</div>
+                  <div class="text-xs text-muted-custom">Subtle radial illumination tracking pointer movement</div>
+                </div>
+                <input id="adm-fx-cursor" type="checkbox" class="w-4 h-4 accent-blue-500" />
+              </label>
+
+              <label class="flex items-center justify-between p-4 rounded-xl hairline-all cursor-pointer">
+                <div>
+                  <div class="text-sm font-medium">3D Portrait Perspective Tilt</div>
+                  <div class="text-xs text-muted-custom">Hardware-accelerated parallax tilt on hero portrait frame</div>
+                </div>
+                <input id="adm-fx-tilt" type="checkbox" class="w-4 h-4 accent-blue-500" />
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 6: INBOX -->
+          <div id="admin-panel-inbox" class="admin-panel hidden space-y-6">
+            <div class="flex items-center justify-between hairline-b pb-4">
+              <div>
+                <h2 class="text-base font-semibold">Contact Form Inbox</h2>
+                <p class="text-xs text-muted-custom">Dispatches submitted from your portfolio's contact form.</p>
+              </div>
+              <button type="button" id="adm-clear-inbox-btn" class="px-3 py-1.5 rounded-lg hairline-all text-xs font-mono text-rose-400 hover:border-rose-400">Clear All</button>
+            </div>
+            <div id="adm-inbox-list" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CASE STUDY MODAL ==================== -->
+  <div id="case-study-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="surface-card rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl">
+      <button type="button" id="modal-close-btn" aria-label="Close modal" class="absolute top-5 right-5 p-2 rounded-lg hairline-all text-muted-custom hover:text-current">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div id="modal-body" class="space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMAND PALETTE (⌘K) ==================== -->
+  <div id="cmd-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-24 p-4 bg-black/70 backdrop-blur-sm">
+    <div class="surface-card rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 px-4 py-3 hairline-b">
+        <i data-lucide="search" class="w-4 h-4 text-muted-custom"></i>
+        <input id="cmd-input" type="text" placeholder="Type a command or jump to section..." class="w-full bg-transparent text-sm focus:outline-none" />
+        <kbd class="px-2 py-0.5 text-[10px] font-mono rounded hairline-all text-muted-custom">ESC</kbd>
+      </div>
+      <div id="cmd-results" class="p-2 max-h-72 overflow-y-auto space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="surface-card rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 id="confirm-title" class="text-base font-semibold">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-muted-custom"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl hairline-all text-xs font-medium">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (async function () {
+      const STORAGE_KEY = 'ayan_portfolio_cms_v1';
+      const ORIGINAL_PHOTO = "/assets/img-1.png";
+
+      const DEFAULT_DATA = {
+        profile: {
+          name: 'Ayan Karim',
+          monogram: 'AK',
+          role: 'Principal Product Engineer & Creative Technologist',
+          location: 'Dhaka / Remote',
+          availability: 'Available for Q1/Q2 2027 Commissions',
+          email: 'hello@ayankarim.dev',
+          headline: 'Engineering intelligent interfaces at the edge of web & AI.',
+          subheadline: 'I design and ship resilient distributed systems, spatial WebGL experiences, and human-centered AI products where architectural clarity meets sub-50ms craft.',
+          photo: ORIGINAL_PHOTO,
+          tagline: 'Independent creative technologist & systems architect crafting next-generation web software.',
+          metrics: [
+            { value: '7+ Yrs', label: 'Systems & UI Craft' },
+            { value: '42', label: 'Shipped Products' },
+            { value: '<38ms', label: 'P95 Edge Latency' }
+          ],
+          socials: [
+            { label: 'GitHub', url: 'https://github.com' },
+            { label: 'LinkedIn', url: 'https://linkedin.com' },
+            { label: 'X / Twitter', url: 'https://x.com' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-1',
+            title: 'Synapse Neural Mesh',
+            category: 'AI & Systems',
+            year: '2026',
+            client: 'Synapse Labs',
+            shortDesc: 'Real-time multi-agent inference router with visual DAG telemetry and sub-40ms streaming.',
+            fullDesc: 'Architected an end-to-end inference orchestration platform that routes prompts across heterogeneous LLM clusters. Built a custom WebGPU/Canvas DAG visualizer capable of rendering 12,000+ live token-stream nodes at 60fps.',
+            impact: '41% lower token latency • 1.8M daily traces',
+            tech: ['TypeScript', 'Rust', 'WebGPU', 'Next.js'],
+            image: "/assets/img-2.jpg",
+            liveUrl: 'https://example.com',
+            repoUrl: 'https://github.com'
+          },
+          {
+            id: 'proj-2',
+            title: 'Aether Spatial Canvas',
+            category: 'Spatial Web',
+            year: '2026',
+            client: 'Aether Studio',
+            shortDesc: 'Browser-native 3D CAD & glass shader workspace powered by custom Three.js PBR pipelines.',
+            fullDesc: 'Designed and engineered a collaborative spatial design canvas running natively in the browser. Features physically based iridescent glass shaders, real-time CRDT state sync, and 120Hz camera kinematics.',
+            impact: '60fps on mobile • 28k studio teams',
+            tech: ['Three.js', 'GLSL', 'WebRTC', 'CRDT'],
+            image: "/assets/img-3.jpg",
+            liveUrl: 'https://example.com',
+            repoUrl: 'https://github.com'
+          },
+          {
+            id: 'proj-3',
+            title: 'Chronos Hardware OS',
+            category: 'Product Design',
+            year: '2025',
+            client: 'Chronos Audio',
+            shortDesc: 'Tactile anodized-titanium DSP controller interface with micro-LED telemetry & WebMIDI sync.',
+            fullDesc: 'Unified industrial hardware ergonomics with a companion WebUSB/WebMIDI desktop studio. Crafted a zero-latency rotary encoder state machine and high-contrast editorial UI system.',
+            impact: 'Red Dot Finalist • 0.8ms DSP roundtrip',
+            tech: ['WebUSB', 'WebAudio', 'Design System', 'C++'],
+            image: "/assets/img-4.jpg",
+            liveUrl: 'https://example.com',
+            repoUrl: 'https://github.com'
+          },
+          {
+            id: 'proj-4',
+            title: 'Strata Edge Cloud',
+            category: 'Cloud & Infra',
+            year: '2025',
+            client: 'Strata Compute',
+            shortDesc: 'Global edge-compute control plane with topographic traffic heatmaps and instant rollbacks.',
+            fullDesc: 'Led frontend architecture and telemetry design for a globally distributed WebAssembly runtime. Built live regional failover visualizations and deterministic deployment pipelines.',
+            impact: '99.998% uptime • 34 edge POPs',
+            tech: ['WebAssembly', 'Go', 'D3.js', 'Tailwind'],
+            image: "/assets/img-5.jpg",
+            liveUrl: 'https://example.com',
+            repoUrl: 'https://github.com'
+          }
+        ],
+        about: {
+          quote: '"Great software feels inevitable—quiet in its complexity, unmistakable in its craft."',
+          bio: "Over the past seven years, I've partnered with ambitious founding teams and research labs to bridge deep systems engineering with high-craft editorial interfaces.\n\nMy work sits at the intersection of real-time graphics, applied AI orchestration, and resilient frontend architecture—turning dense technical capabilities into effortless, tactile products.",
+          timeline: [
+            { id: 'tl-1', period: '2024 — Present', role: 'Principal Creative Technologist', org: 'Independent Studio', summary: 'Leading architecture and WebGL/AI product design for Series A–C startups.' },
+            { id: 'tl-2', period: '2022 — 2024', role: 'Staff Frontend Architect', org: 'Vektor AI', summary: 'Built real-time model evaluation studio and design system serving 200k+ developers.' },
+            { id: 'tl-3', period: '2020 — 2022', role: 'Senior Product Engineer', org: 'Kinetix Cloud', summary: 'Engineered edge telemetry dashboards and zero-downtime deployment workflows.' },
+            { id: 'tl-4', period: '2019 — 2020', role: 'UI Systems Engineer', org: 'Monolith Digital', summary: 'Crafted interactive editorial publications and bespoke motion systems.' }
+          ]
+        },
+        skills: {
+          radar: [
+            { label: 'Frontend & UI', score: 96 },
+            { label: 'WebGL / 3D', score: 90 },
+            { label: 'AI Systems', score: 88 },
+            { label: 'Distributed Infra', score: 84 },
+            { label: 'Product Design', score: 92 },
+            { label: 'Performance', score: 95 }
+          ],
+          groups: [
+            { id: 'sg-1', title: 'Frontend & Motion', items: ['TypeScript', 'React / Next.js', 'Tailwind CSS', 'Web Components', 'Framer / GSAP'] },
+            { id: 'sg-2', title: 'Spatial & Graphics', items: ['Three.js', 'WebGL2 / GLSL', 'WebGPU', 'Canvas 2D', 'SVG Kinematics'] },
+            { id: 'sg-3', title: 'AI & Data Systems', items: ['LLM Orchestration', 'RAG Pipelines', 'Streaming SSE', 'Chart.js / D3', 'Vector Search'] },
+            { id: 'sg-4', title: 'Backend & Edge', items: ['Node.js / Bun', 'Rust / Wasm', 'PostgreSQL', 'Redis', 'Cloudflare Workers'] }
+          ]
+        },
+        appearance: {
+          theme: 'dark',
+          accent: '#3b82f6',
+          fxWebgl: true,
+          fxCursor: true,
+          fxTilt: true
+        },
+        inbox: []
+      };
+
+      let currentView = 'public';
+const API = '/api/site';
+      const ALT = '/.netlify/functions/site?r=';
+      const TOKEN_KEY = 'portfolio_admin_token_v1';
+      let useAlt = false;
+      async function apiFetch(p, opts) {
+        opts = opts || {};
+        const go = (alt) => fetch(alt ? ALT + encodeURIComponent(p) : API + p, opts);
+        let r;
+        try { r = await go(useAlt); } catch (e) { if (useAlt) throw e; r = null; }
+        const isHtml404 = x => x && x.status === 404 && !(x.headers.get('content-type') || '').includes('json');
+        if (!r || isHtml404(r)) {
+          if (!useAlt) {
+            try { const r2 = await go(true); if (r2 && !isHtml404(r2)) { useAlt = true; return r2; } } catch (e) {}
+          }
+          if (!r) throw new Error('Network error');
+        }
+        return r;
+      }
+      let token = localStorage.getItem(TOKEN_KEY) || '';
+      let isAdmin = false, remote = null, ready = false, syncTimer = null, lastInboxIds = [];
+      try {
+        const r = await apiFetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        if (r.ok) { const j = await r.json(); if (j && j.profile && Array.isArray(j.projects)) remote = j; }
+      } catch (e) {}
+      let serverInbox = [];
+      if (token) {
+        try {
+          const r = await apiFetch('/session', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+          if (r.ok) isAdmin = true;
+          else if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); token = ''; }
+        } catch (e) {}
+      }
+      if (isAdmin) {
+        try {
+          const r = await apiFetch('/inbox', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+          if (r.ok) { const j = await r.json(); if (Array.isArray(j.messages)) serverInbox = j.messages; }
+        } catch (e) {}
+      }
+
+      function mergeParsed(parsed) {
+        return {
+          ...deepClone(DEFAULT_DATA),
+          ...parsed,
+          profile: { ...deepClone(DEFAULT_DATA.profile), ...(parsed.profile || {}) },
+          about: { ...deepClone(DEFAULT_DATA.about), ...(parsed.about || {}) },
+          skills: { ...deepClone(DEFAULT_DATA.skills), ...(parsed.skills || {}) },
+          appearance: { ...deepClone(DEFAULT_DATA.appearance), ...(parsed.appearance || {}) },
+          projects: Array.isArray(parsed.projects) ? parsed.projects : deepClone(DEFAULT_DATA.projects),
+          inbox: []
+        };
+      }
+      let state = remote ? mergeParsed(remote) : deepClone(DEFAULT_DATA);
+      state.inbox = serverInbox;
+      lastInboxIds = serverInbox.map(m => m.id);
+      let activeCategory = 'All';
+
+      const adminCss = document.createElement('style');
+      adminCss.textContent = `
+        #admin-toggle-btn { display: none !important; }
+        body.is-admin #admin-toggle-btn { display: inline-flex !important; }
+        body:not(.is-admin) #hero-admin-cta { display: none !important; }
+        #footer-open-admin { font-size: 8px !important; line-height: 1 !important; padding: 3px 4px !important; border: 0 !important; background: transparent !important; opacity: .16; cursor: pointer; letter-spacing: .08em; }
+        #footer-open-admin:hover { opacity: .6; }
+        #adm-pill { position: fixed; left: 12px; bottom: 12px; z-index: 70; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 999px; font: 500 12px/1 Inter, system-ui, sans-serif; background: rgba(15,18,28,.92); color: #e2e8f0; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+        #adm-pill button { background: transparent; color: inherit; border: 0; cursor: pointer; text-decoration: underline; font: inherit; }
+        #adm-pill .err { color: #fca5a5; }
+        #adm-overlay { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.65); padding: 16px; }
+        #adm-overlay.open { display: flex; }
+        #adm-box { width: 100%; max-width: 360px; background: #0f121c; color: #f1f5f9; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 22px; font-family: Inter, system-ui, sans-serif; }
+        #adm-box h3 { margin: 0 0 4px; font-size: 18px; } #adm-box p { margin: 0 0 14px; font-size: 12px; color: #94a3b8; }
+        #adm-box input { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: #070a12; color: #fff; font-size: 14px; }
+        #adm-box .row { display: flex; gap: 8px; margin-top: 12px; }
+        #adm-box button { flex: 1; padding: 10px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 600; font-size: 13px; }
+        #adm-go { background: var(--accent, #3b82f6); color: #fff; } #adm-cancel { background: #1e2433; color: #e2e8f0; }
+        #adm-err { color: #fca5a5; font-size: 12px; margin-top: 8px; min-height: 14px; }`;
+      document.head.appendChild(adminCss);
+      document.body.classList.toggle('is-admin', isAdmin);
+
+      function setStatus(text, bad) {
+        const el = document.getElementById('adm-status');
+        if (el) { el.textContent = text; el.className = bad ? 'err' : ''; }
+      }
+      function adminLogout() { localStorage.removeItem(TOKEN_KEY); location.reload(); }
+      async function uploadImage(file) {
+        if (!isAdmin) throw new Error('Sign in as admin first');
+        if (!file || !/^image\/(png|jpe?g|webp|gif|avif)$/.test(file.type)) throw new Error('Please choose a PNG, JPG, WebP or GIF image');
+        let blob = file;
+        if (file.type !== 'image/gif') {
+          try {
+            const bmp = await createImageBitmap(file);
+            const s = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+            const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+            c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+            const b = await new Promise(res => c.toBlob(res, 'image/webp', 0.88));
+            if (b && b.type === 'image/webp') blob = b;
+          } catch (e) {}
+        }
+        if (blob.size > 4 * 1024 * 1024) throw new Error('Image is over 4 MB after resizing');
+        const r = await apiFetch('/image', { method: 'POST', headers: { 'Content-Type': blob.type, Authorization: 'Bearer ' + token }, body: blob });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Upload failed');
+        return j.url;
+      }
+      const overlay = document.createElement('div');
+      overlay.id = 'adm-overlay';
+      overlay.innerHTML = '<form id="adm-box" autocomplete="on"><h3>Admin sign in</h3><p>Only the site owner can edit this website.</p><input id="adm-pass" type="password" placeholder="Admin password" autocomplete="current-password" required /><div id="adm-err"></div><div class="row"><button type="button" id="adm-cancel">Cancel</button><button type="submit" id="adm-go">Sign in</button></div></form>';
+      document.body.appendChild(overlay);
+      const openLogin = () => { overlay.classList.add('open'); setTimeout(() => document.getElementById('adm-pass').focus(), 30); };
+      document.getElementById('adm-cancel').addEventListener('click', () => { overlay.classList.remove('open'); if (location.hash === '#admin') history.replaceState(null, '', location.pathname); });
+      document.getElementById('adm-box').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const err = document.getElementById('adm-err'), go = document.getElementById('adm-go');
+        err.textContent = ''; go.disabled = true; go.textContent = 'Checking...';
+        try {
+          const r = await apiFetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: document.getElementById('adm-pass').value }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok && j.token) { localStorage.setItem(TOKEN_KEY, j.token); history.replaceState(null, '', location.pathname); location.reload(); return; }
+          err.textContent = j.error || (r.status === 404 ? 'Backend not found. Deploy from GitHub (see README).' : 'Sign in failed');
+        } catch (e) { err.textContent = 'Cannot reach the server.'; }
+        go.disabled = false; go.textContent = 'Sign in';
+      });
+      if (isAdmin) {
+        const pill = document.createElement('div');
+        pill.id = 'adm-pill';
+        pill.innerHTML = '<span>Admin</span><span id="adm-status">Saved and live</span><button type="button" id="adm-out">Sign out</button>';
+        document.body.appendChild(pill);
+        document.getElementById('adm-out').addEventListener('click', adminLogout);
+      }
+      addEventListener('hashchange', () => { if (location.hash === '#admin' && !isAdmin) openLogin(); });
+
+      async function pushState() {
+        syncTimer = null;
+        try {
+          const body = JSON.stringify({ ...state, inbox: [] });
+          const r = await apiFetch('/state', { method: 'PUT', keepalive: body.length < 60000, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body });
+          const j = await r.json().catch(() => ({}));
+          if (r.status === 401) { setStatus('Session expired. Sign in again.', true); return; }
+          if (!r.ok) throw new Error(j.error || 'Save failed');
+          const keep = new Set((state.inbox || []).map(m => m.id));
+          const removed = lastInboxIds.filter(id => !keep.has(id));
+          if (removed.length) {
+            await apiFetch('/inbox/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ ids: removed }) });
+            lastInboxIds = lastInboxIds.filter(id => keep.has(id));
+          }
+          setStatus('Saved and live');
+        } catch (e) { setStatus('Not saved: ' + e.message, true); }
+      }
+      async function refreshInbox() {
+        if (!isAdmin) return;
+        try {
+          const r = await apiFetch('/inbox', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+          if (!r.ok) return;
+          const j = await r.json();
+          if (Array.isArray(j.messages)) { state.inbox = j.messages; lastInboxIds = j.messages.map(m => m.id); if (currentView === 'admin') renderAdminAll(); }
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && syncTimer) { clearTimeout(syncTimer); pushState(); } });
+
+      let activeAdminTab = 'profile';
+      let radarChartInstance = null;
+      let threeContext = null;
+      let pendingConfirmAction = null;
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              ...deepClone(DEFAULT_DATA),
+              ...parsed,
+              profile: { ...deepClone(DEFAULT_DATA.profile), ...(parsed.profile || {}) },
+              about: { ...deepClone(DEFAULT_DATA.about), ...(parsed.about || {}) },
+              skills: { ...deepClone(DEFAULT_DATA.skills), ...(parsed.skills || {}) },
+              appearance: { ...deepClone(DEFAULT_DATA.appearance), ...(parsed.appearance || {}) },
+              projects: Array.isArray(parsed.projects) ? parsed.projects : deepClone(DEFAULT_DATA.projects),
+              inbox: Array.isArray(parsed.inbox) ? parsed.inbox : []
+            };
+          }
+        } catch (e) {}
+        return deepClone(DEFAULT_DATA);
+      }
+
+      function saveState() {
+        if (!isAdmin || !ready) return;
+        setStatus('Saving...');
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushState, 900);
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const dotColor = type === 'success' ? 'bg-emerald-400' : type === 'error' ? 'bg-rose-400' : 'bg-blue-400';
+        el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl surface-card shadow-xl text-xs font-medium transition-all duration-300 translate-y-2 opacity-0';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          el.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ==================== THEME & FX ==================== */
+      function applyAppearance() {
+        const { theme, accent, fxCursor, fxWebgl } = state.appearance;
+        document.body.classList.toggle('theme-light', theme === 'light');
+        document.body.classList.toggle('fx-cursor', !!fxCursor);
+        document.documentElement.style.setProperty('--accent', accent);
+        document.documentElement.style.setProperty('--accent-soft', hexToRgba(accent, 0.14));
+        document.documentElement.style.setProperty('--accent-glow', hexToRgba(accent, 0.35));
+
+        const sun = document.getElementById('theme-icon-sun');
+        const moon = document.getElementById('theme-icon-moon');
+        if (theme === 'light') {
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+        } else {
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+        }
+
+        const webglCanvas = document.getElementById('webgl-hero-canvas');
+        if (webglCanvas) {
+          webglCanvas.style.display = fxWebgl ? 'block' : 'none';
+        }
+        if (threeContext && threeContext.material) {
+          threeContext.material.color.set(accent);
+        }
+        renderRadarChart();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /* ==================== THREE.JS WEBGL HERO ==================== */
+      function initThreeHero() {
+        const canvas = document.getElementById('webgl-hero-canvas');
+        if (!canvas || typeof THREE === 'undefined') return;
+        try {
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+          camera.position.z = 38;
+
+          const count = 900;
+          const positions = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 85;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 55;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 45;
+          }
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          const material = new THREE.PointsMaterial({
+            color: state.appearance.accent,
+            size: 0.34,
+            transparent: true,
+            opacity: 0.72
+          });
+          const points = new THREE.Points(geometry, material);
+          scene.add(points);
+
+          // Subtle wireframe icosahedron
+          const icoGeo = new THREE.IcosahedronGeometry(14, 1);
+          const icoMat = new THREE.MeshBasicMaterial({
+            color: state.appearance.accent,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.08
+          });
+          const ico = new THREE.Mesh(icoGeo, icoMat);
+          ico.position.set(14, 0, -8);
+          scene.add(ico);
+
+          threeContext = { renderer, scene, camera, points, ico, material, mouseX: 0, mouseY: 0 };
+
+          function resize() {
+            const hero = document.getElementById('hero');
+            const w = hero.clientWidth || window.innerWidth;
+            const h = hero.clientHeight || window.innerHeight;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+          }
+          resize();
+          window.addEventListener('resize', resize);
+
+          window.addEventListener('pointermove', (e) => {
+            threeContext.mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            threeContext.mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+          });
+
+          function animate() {
+            requestAnimationFrame(animate);
+            if (!state.appearance.fxWebgl) return;
+            points.rotation.y += 0.0009;
+            points.rotation.x += 0.0004;
+            ico.rotation.y -= 0.0014;
+            ico.rotation.x += 0.0008;
+            camera.position.x += (threeContext.mouseX * 4 - camera.position.x) * 0.03;
+            camera.position.y += (-threeContext.mouseY * 3 - camera.position.y) * 0.03;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+          }
+          animate();
+        } catch (err) {
+          console.warn('WebGL init skipped:', err);
+        }
+      }
+
+      /* ==================== PUBLIC RENDERERS ==================== */
+      function renderPublic() {
+        const p = state.profile;
+        document.title = `${p.name} — ${p.role}`;
+        document.getElementById('nav-monogram').textContent = p.monogram;
+        document.getElementById('nav-name').textContent = p.name;
+        document.getElementById('nav-role-mini').textContent = p.role.split('&')[0].trim();
+
+        document.getElementById('hero-availability').textContent = p.availability;
+        document.getElementById('hero-location').textContent = p.location;
+        document.getElementById('hero-eyebrow').textContent = p.role;
+        document.getElementById('hero-headline').textContent = p.headline;
+        document.getElementById('hero-subheadline').textContent = p.subheadline;
+        document.getElementById('hero-portrait-img').src = p.photo || ORIGINAL_PHOTO;
+        document.getElementById('portrait-caption-name').textContent = p.name;
+
+        // Metrics
+        const metricsEl = document.getElementById('hero-metrics');
+        metricsEl.innerHTML = (p.metrics || []).map(m => `
+          <div>
+            <div class="font-serif text-2xl sm:text-3xl tracking-tight">${escapeHtml(m.value)}</div>
+            <div class="text-[11px] font-mono text-muted-custom mt-0.5">${escapeHtml(m.label)}</div>
+          </div>
+        `).join('');
+
+        renderProjectsSection();
+        renderAboutSection();
+        renderSkillsSection();
+        renderContactAndFooter();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderProjectsSection() {
+        const categories = ['All', ...new Set(state.projects.map(pr => pr.category).filter(Boolean))];
+        if (!categories.includes(activeCategory)) activeCategory = 'All';
+
+        const chipsEl = document.getElementById('project-filter-chips');
+        chipsEl.innerHTML = categories.map(cat => {
+          const count = cat === 'All' ? state.projects.length : state.projects.filter(pr => pr.category === cat).length;
+          const active = cat === activeCategory;
+          return `
+            <button type="button" data-cat="${escapeHtml(cat)}" class="filter-chip inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${active ? 'text-white accent-bg shadow-sm' : 'hairline-all text-muted-custom hover:text-current'}">
+              <span>${escapeHtml(cat)}</span>
+              <span class="font-mono text-[10px] opacity-80">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        chipsEl.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-cat');
+            renderProjectsSection();
+          });
+        });
+
+        const filtered = activeCategory === 'All'
+          ? state.projects
+          : state.projects.filter(pr => pr.category === activeCategory);
+
+        const gridEl = document.getElementById('projects-grid');
+        if (!filtered.length) {
+          gridEl.innerHTML = `<div class="col-span-full surface-card rounded-2xl p-12 text-center text-sm text-muted-custom">No projects in this category yet. Add one in the Admin Panel!</div>`;
+          return;
+        }
+
+        gridEl.innerHTML = filtered.map(pr => `
+          <article class="project-card surface-card rounded-2xl group cursor-pointer" data-proj-id="${escapeHtml(pr.id)}" tabindex="0">
+            <div class="relative aspect-[4/3] overflow-hidden bg-zinc-900">
+              <img src="${escapeHtml(pr.image)}" alt="${escapeHtml(pr.title)}" class="project-img w-full h-full object-cover" />
+              <!-- Hover State Overlay revealing short description -->
+              <div class="project-hover-overlay">
+                <div class="flex flex-wrap gap-1.5 mb-2.5">
+                  ${(pr.tech || []).slice(0, 4).map(t => `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/15 backdrop-blur-sm border border-white/20">${escapeHtml(t)}</span>`).join('')}
+                </div>
+                <p class="text-sm text-zinc-100 leading-relaxed mb-3">${escapeHtml(pr.shortDesc)}</p>
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-emerald-300">${escapeHtml(pr.impact || '')}</span>
+                  <span class="inline-flex items-center gap-1 text-white font-semibold">Inspect Case Study <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                </div>
+              </div>
+            </div>
+            <div class="p-5 flex items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-mono text-muted-custom mb-1">
+                  <span class="accent-text">${escapeHtml(pr.category)}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(pr.year)}</span>
+                  ${pr.client ? `<span>•</span><span>${escapeHtml(pr.client)}</span>` : ''}
+                </div>
+                <h3 class="font-serif text-2xl tracking-tight">${escapeHtml(pr.title)}</h3>
+              </div>
+              <span class="w-9 h-9 rounded-full hairline-all flex items-center justify-center text-muted-custom group-hover:text-current group-hover:border-current transition-colors shrink-0">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+          </article>
+        `).join('');
+
+        gridEl.querySelectorAll('.project-card').forEach(card => {
+          card.addEventListener('click', () => openProjectModal(card.getAttribute('data-proj-id')));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openProjectModal(card.getAttribute('data-proj-id'));
+            }
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openProjectModal(id) {
+        const pr = state.projects.find(p => p.id === id);
+        if (!pr) return;
+        const modal = document.getElementById('case-study-modal');
+        const body = document.getElementById('modal-body');
+        body.innerHTML = `
+          <div class="space-y-1 pr-8">
+            <div class="flex items-center gap-2 text-xs font-mono accent-text">
+              <span>${escapeHtml(pr.category)}</span>
+              <span>•</span>
+              <span>${escapeHtml(pr.year)}</span>
+              ${pr.client ? `<span>•</span><span>${escapeHtml(pr.client)}</span>` : ''}
+            </div>
+            <h2 class="font-serif text-3xl sm:text-4xl tracking-tight">${escapeHtml(pr.title)}</h2>
+          </div>
+          <div class="rounded-xl overflow-hidden aspect-[16/10] bg-zinc-900 hairline-all">
+            <img src="${escapeHtml(pr.image)}" alt="${escapeHtml(pr.title)}" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-4 rounded-xl surface-secondary hairline-all flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <span class="text-muted-custom">Verified Impact</span>
+            <span class="text-emerald-400 font-semibold">${escapeHtml(pr.impact || 'Production Release')}</span>
+          </div>
+          <p class="text-sm sm:text-base text-muted-custom leading-relaxed">${escapeHtml(pr.fullDesc || pr.shortDesc)}</p>
+          <div class="flex flex-wrap gap-2">
+            ${(pr.tech || []).map(t => `<span class="px-3 py-1 rounded-lg hairline-all text-xs font-mono">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2 hairline-t">
+            ${pr.liveUrl ? `<a href="${escapeHtml(pr.liveUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white accent-bg hover:opacity-90 inline-flex items-center gap-2"><span>Live Deployment</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
+            ${pr.repoUrl ? `<a href="${escapeHtml(pr.repoUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl hairline-all text-xs font-semibold hover:border-current inline-flex items-center gap-2"><span>Source Repository</span><i data-lucide="code-2" class="w-3.5 h-3.5"></i></a>` : ''}
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAboutSection() {
+        document.getElementById('about-quote').textContent = state.about.quote;
+        const bioParas = (state.about.bio || '').split(/\n\s*\n/).filter(Boolean);
+        document.getElementById('about-bio-container').innerHTML = bioParas.map(para => `<p>${escapeHtml(para)}</p>`).join('');
+        document.getElementById('about-mini-avatar').src = state.profile.photo || ORIGINAL_PHOTO;
+        document.getElementById('about-sig-name').textContent = state.profile.name;
+        document.getElementById('about-sig-role').textContent = state.profile.role;
+
+        const tl = state.about.timeline || [];
+        document.getElementById('timeline-count').textContent = `${String(tl.length).padStart(2, '0')} Roles`;
+        document.getElementById('about-timeline').innerHTML = tl.map(item => `
+          <div class="surface-card rounded-2xl p-5 hover:border-current transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <h4 class="font-semibold text-base">${escapeHtml(item.role)}</h4>
+              <span class="font-mono text-xs px-2.5 py-0.5 rounded-md accent-soft-bg accent-text">${escapeHtml(item.period)}</span>
+            </div>
+            <div class="text-xs font-mono text-muted-custom mb-2">${escapeHtml(item.org)}</div>
+            <p class="text-sm text-muted-custom leading-relaxed">${escapeHtml(item.summary)}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderSkillsSection() {
+        const grid = document.getElementById('skills-groups-grid');
+        grid.innerHTML = (state.skills.groups || []).map(g => `
+          <div class="surface-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold">${escapeHtml(g.title)}</h3>
+              <span class="font-mono text-[11px] text-muted-custom">${g.items.length} tools</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${g.items.map(item => `<span class="px-2.5 py-1 rounded-lg hairline-all text-xs font-mono text-muted-custom hover:text-current hover:border-current transition-colors">${escapeHtml(item)}</span>`).join('')}
+            </div>
+          </div>
+        `).join('');
+        renderRadarChart();
+      }
+
+      function renderRadarChart() {
+        const canvas = document.getElementById('skills-radar-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const isLight = state.appearance.theme === 'light';
+        const gridColor = isLight ? 'rgba(17,17,16,0.12)' : 'rgba(255,255,255,0.12)';
+        const labelColor = isLight ? '#57534e' : '#a1a1aa';
+        const accent = state.appearance.accent;
+
+        const labels = state.skills.radar.map(r => r.label);
+        const scores = state.skills.radar.map(r => r.score);
+
+        if (radarChartInstance) {
+          radarChartInstance.destroy();
+        }
+        radarChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Capability Index',
+              data: scores,
+              backgroundColor: hexToRgba(accent, 0.22),
+              borderColor: accent,
+              borderWidth: 2,
+              pointBackgroundColor: accent,
+              pointRadius: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { display: false, stepSize: 25 },
+                grid: { color: gridColor },
+                angleLines: { color: gridColor },
+                pointLabels: { color: labelColor, font: { family: 'JetBrains Mono', size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      function renderContactAndFooter() {
+        const p = state.profile;
+        document.getElementById('contact-display-email').textContent = p.email;
+        document.getElementById('footer-monogram').textContent = p.monogram;
+        document.getElementById('footer-name').textContent = p.name;
+        document.getElementById('footer-copy-name').textContent = p.name;
+        document.getElementById('footer-tagline').textContent = p.tagline;
+        document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+        document.getElementById('footer-socials').innerHTML = (p.socials || []).map(s => `
+          <li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="text-muted-custom hover:text-current transition-colors inline-flex items-center gap-1">${escapeHtml(s.label)} <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a></li>
+        `).join('');
+      }
+
+      /* ==================== ADMIN PANEL LOGIC ==================== */
+      function toggleAdminView(forceView) {
+        const wanted = forceView || (currentView === 'public' ? 'admin' : 'public');
+        if (wanted === 'admin' && !isAdmin) { openLogin(); return; }
+        currentView = wanted;
+        const publicView = document.getElementById('public-view');
+        const adminView = document.getElementById('admin-view');
+        const navLinks = document.getElementById('public-nav-links');
+        const label = document.getElementById('admin-toggle-label');
+
+        if (currentView === 'admin') {
+          publicView.classList.add('hidden');
+          adminView.classList.remove('hidden');
+          navLinks.classList.add('invisible');
+          label.textContent = 'Exit Admin';
+          renderAdminAll();
+          refreshInbox();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          adminView.classList.add('hidden');
+          publicView.classList.remove('hidden');
+          navLinks.classList.remove('invisible');
+          label.textContent = 'Admin Panel';
+          renderPublic();
+        }
+      }
+
+      function switchAdminTab(tab) {
+        activeAdminTab = tab;
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+          const isMatch = btn.getAttribute('data-admin-tab') === tab;
+          btn.className = `admin-tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left ${isMatch ? 'accent-soft-bg accent-text' : 'text-muted-custom hover:text-current'}`;
+        });
+        document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+        const activePanel = document.getElementById(`admin-panel-${tab}`);
+        if (activePanel) activePanel.classList.remove('hidden');
+      }
+
+      function renderAdminAll() {
+        document.getElementById('admin-projects-badge').textContent = state.projects.length;
+        document.getElementById('admin-inbox-badge').textContent = state.inbox.length;
+        renderAdminProfile();
+        renderAdminProjects();
+        renderAdminAbout();
+        renderAdminSkills();
+        renderAdminAppearance();
+        renderAdminInbox();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAdminProfile() {
+        const p = state.profile;
+        document.getElementById('admin-photo-preview').src = p.photo || ORIGINAL_PHOTO;
+        document.getElementById('adm-name').value = p.name;
+        document.getElementById('adm-monogram').value = p.monogram;
+        document.getElementById('adm-role').value = p.role;
+        document.getElementById('adm-location').value = p.location;
+        document.getElementById('adm-availability').value = p.availability;
+        document.getElementById('adm-email').value = p.email;
+        document.getElementById('adm-headline').value = p.headline;
+        document.getElementById('adm-subheadline').value = p.subheadline;
+
+        const mList = document.getElementById('adm-metrics-list');
+        mList.innerHTML = (p.metrics || []).map((m, idx) => `
+          <div class="p-3 rounded-xl hairline-all space-y-2">
+            <input data-metric-idx="${idx}" data-field="value" type="text" value="${escapeHtml(m.value)}" placeholder="Value" class="adm-metric-input w-full px-2.5 py-1.5 rounded-lg hairline-all bg-transparent text-sm font-semibold" />
+            <input data-metric-idx="${idx}" data-field="label" type="text" value="${escapeHtml(m.label)}" placeholder="Label" class="adm-metric-input w-full px-2.5 py-1.5 rounded-lg hairline-all bg-transparent text-xs font-mono text-muted-custom" />
+          </div>
+        `).join('');
+
+        mList.querySelectorAll('.adm-metric-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.getAttribute('data-metric-idx'));
+            const field = inp.getAttribute('data-field');
+            state.profile.metrics[idx][field] = inp.value;
+            saveState();
+          });
+        });
+      }
+
+      function renderAdminProjects() {
+        const list = document.getElementById('adm-projects-list');
+        list.innerHTML = state.projects.map((pr, idx) => `
+          <div class="p-4 rounded-xl hairline-all space-y-3" data-idx="${idx}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <img src="${escapeHtml(pr.image)}" alt="" class="w-12 h-9 rounded-lg object-cover hairline-all" />
+                <span class="font-semibold text-sm">${escapeHtml(pr.title)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="adm-proj-up p-1.5 rounded-lg hairline-all text-xs" title="Move Up"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                <button type="button" class="adm-proj-down p-1.5 rounded-lg hairline-all text-xs" title="Move Down"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+                <button type="button" class="adm-proj-del p-1.5 rounded-lg hairline-all text-xs text-rose-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input data-pfield="title" type="text" value="${escapeHtml(pr.title)}" placeholder="Project Title" class="adm-proj-inp px-3 py-2 rounded-lg hairline-all bg-transparent text-xs" />
+              <input data-pfield="category" type="text" value="${escapeHtml(pr.category)}" placeholder="Category" class="adm-proj-inp px-3 py-2 rounded-lg hairline-all bg-transparent text-xs" />
+              <input data-pfield="year" type="text" value="${escapeHtml(pr.year)}" placeholder="Year" class="adm-proj-inp px-3 py-2 rounded-lg hairline-all bg-transparent text-xs font-mono" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input data-pfield="client" type="text" value="${escapeHtml(pr.client || '')}" placeholder="Client / Org" class="adm-proj-inp px-3 py-2 rounded-lg hairline-all bg-transparent text-xs" />
+              <input data-pfield="impact" type="text" value="${escapeHtml(pr.impact || '')}" placeholder="Impact Metric" class="adm-proj-inp px-3 py-2 rounded-lg hairline-all bg-transparent text-xs font-mono" />
+            </div>
+            <input data-pfield="shortDesc" type="text" value="${escapeHtml(pr.shortDesc)}" placeholder="Short Hover Description" class="adm-proj-inp w-full px-3 py-2 rounded-lg hairline-all bg-transparent text-xs" />
+            <textarea data-pfield="fullDesc" rows="2" placeholder="Full Case Study Description" class="adm-proj-inp w-full px-3 py-2 rounded-lg hairline-all bg-transparent text-xs">${escapeHtml(pr.fullDesc || '')}</textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input data-pfield="tech" type="text" value="${escapeHtml((pr.tech || []).join(', '))}" placeholder="Tech tags (comma-separated)" class="adm-proj-inp px-3 py-2 rounded-lg hairline-all bg-transparent text-xs font-mono" />
+              <label class="px-3 py-2 rounded-lg hairline-all text-xs font-mono text-center cursor-pointer hover:border-current">
+                Upload Cover Image
+                <input type="file" accept="image/*" class="adm-proj-img-file hidden" />
+              </label>
+            </div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-idx]').forEach(card => {
+          const idx = Number(card.getAttribute('data-idx'));
+          card.querySelectorAll('.adm-proj-inp').forEach(inp => {
+            inp.addEventListener('input', () => {
+              const field = inp.getAttribute('data-pfield');
+              if (field === 'tech') {
+                state.projects[idx].tech = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+              } else {
+                state.projects[idx][field] = inp.value;
+              }
+              saveState();
+            });
+          });
+          card.querySelector('.adm-proj-img-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            showToast('Uploading cover...');
+            uploadImage(file).then(url => {
+              state.projects[idx].image = url;
+              saveState();
+              renderAdminProjects();
+              showToast('Project cover updated', 'success');
+            }).catch(err => showToast(err.message || 'Upload failed', 'error'));
+          });
+          card.querySelector('.adm-proj-up').addEventListener('click', () => {
+            if (idx === 0) return;
+            [state.projects[idx - 1], state.projects[idx]] = [state.projects[idx], state.projects[idx - 1]];
+            saveState();
+            renderAdminProjects();
+          });
+          card.querySelector('.adm-proj-down').addEventListener('click', () => {
+            if (idx === state.projects.length - 1) return;
+            [state.projects[idx + 1], state.projects[idx]] = [state.projects[idx], state.projects[idx + 1]];
+            saveState();
+            renderAdminProjects();
+          });
+          card.querySelector('.adm-proj-del').addEventListener('click', () => {
+            state.projects.splice(idx, 1);
+            saveState();
+            document.getElementById('admin-projects-badge').textContent = state.projects.length;
+            renderAdminProjects();
+            showToast('Project removed');
+          });
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAdminAbout() {
+        document.getElementById('adm-quote').value = state.about.quote;
+        document.getElementById('adm-bio').value = state.about.bio;
+        const tlEl = document.getElementById('adm-timeline-list');
+        tlEl.innerHTML = (state.about.timeline || []).map((t, idx) => `
+          <div class="p-4 rounded-xl hairline-all space-y-2.5" data-tidx="${idx}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono text-muted-custom">Entry #${idx + 1}</span>
+              <button type="button" class="adm-tl-del text-xs text-rose-400 font-mono">Remove</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input data-tfield="period" type="text" value="${escapeHtml(t.period)}" placeholder="Period" class="adm-tl-inp px-3 py-1.5 rounded-lg hairline-all bg-transparent text-xs font-mono" />
+              <input data-tfield="role" type="text" value="${escapeHtml(t.role)}" placeholder="Role" class="adm-tl-inp px-3 py-1.5 rounded-lg hairline-all bg-transparent text-xs" />
+              <input data-tfield="org" type="text" value="${escapeHtml(t.org)}" placeholder="Organization" class="adm-tl-inp px-3 py-1.5 rounded-lg hairline-all bg-transparent text-xs" />
+            </div>
+            <input data-tfield="summary" type="text" value="${escapeHtml(t.summary)}" placeholder="Summary" class="adm-tl-inp w-full px-3 py-1.5 rounded-lg hairline-all bg-transparent text-xs" />
+          </div>
+        `).join('');
+
+        tlEl.querySelectorAll('[data-tidx]').forEach(row => {
+          const idx = Number(row.getAttribute('data-tidx'));
+          row.querySelectorAll('.adm-tl-inp').forEach(inp => {
+            inp.addEventListener('input', () => {
+              state.about.timeline[idx][inp.getAttribute('data-tfield')] = inp.value;
+              saveState();
+            });
+          });
+          row.querySelector('.adm-tl-del').addEventListener('click', () => {
+            state.about.timeline.splice(idx, 1);
+            saveState();
+            renderAdminAbout();
+          });
+        });
+      }
+
+      function renderAdminSkills() {
+        const rEl = document.getElementById('adm-radar-list');
+        rEl.innerHTML = (state.skills.radar || []).map((r, idx) => `
+          <div class="p-3 rounded-xl hairline-all space-y-2" data-ridx="${idx}">
+            <div class="flex items-center justify-between gap-2">
+              <input type="text" value="${escapeHtml(r.label)}" class="adm-radar-label bg-transparent text-xs font-medium focus:outline-none" />
+              <span class="adm-radar-val font-mono text-xs accent-text">${r.score}</span>
+            </div>
+            <input type="range" min="10" max="100" value="${r.score}" class="adm-radar-range w-full accent-blue-500" />
+          </div>
+        `).join('');
+
+        rEl.querySelectorAll('[data-ridx]').forEach(box => {
+          const idx = Number(box.getAttribute('data-ridx'));
+          box.querySelector('.adm-radar-label').addEventListener('input', (e) => {
+            state.skills.radar[idx].label = e.target.value;
+            saveState();
+          });
+          box.querySelector('.adm-radar-range').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            state.skills.radar[idx].score = val;
+            box.querySelector('.adm-radar-val').textContent = val;
+            saveState();
+          });
+        });
+
+        const sgEl = document.getElementById('adm-skillgroups-list');
+        sgEl.innerHTML = (state.skills.groups || []).map((g, idx) => `
+          <div class="p-4 rounded-xl hairline-all space-y-2.5" data-sgidx="${idx}">
+            <div class="flex items-center justify-between gap-2">
+              <input type="text" value="${escapeHtml(g.title)}" class="adm-sg-title px-3 py-1.5 rounded-lg hairline-all bg-transparent text-xs font-semibold" />
+              <button type="button" class="adm-sg-del text-xs text-rose-400 font-mono">Remove</button>
+            </div>
+            <input type="text" value="${escapeHtml(g.items.join(', '))}" placeholder="Comma-separated skills" class="adm-sg-items w-full px-3 py-1.5 rounded-lg hairline-all bg-transparent text-xs font-mono" />
+          </div>
+        `).join('');
+
+        sgEl.querySelectorAll('[data-sgidx]').forEach(box => {
+          const idx = Number(box.getAttribute('data-sgidx'));
+          box.querySelector('.adm-sg-title').addEventListener('input', (e) => {
+            state.skills.groups[idx].title = e.target.value;
+            saveState();
+          });
+          box.querySelector('.adm-sg-items').addEventListener('input', (e) => {
+            state.skills.groups[idx].items = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+            saveState();
+          });
+          box.querySelector('.adm-sg-del').addEventListener('click', () => {
+            state.skills.groups.splice(idx, 1);
+            saveState();
+            renderAdminSkills();
+          });
+        });
+      }
+
+      function renderAdminAppearance() {
+        document.getElementById('adm-fx-webgl').checked = !!state.appearance.fxWebgl;
+        document.getElementById('adm-fx-cursor').checked = !!state.appearance.fxCursor;
+        document.getElementById('adm-fx-tilt').checked = !!state.appearance.fxTilt;
+
+        document.querySelectorAll('#adm-accent-swatches button').forEach(btn => {
+          const active = btn.getAttribute('data-accent') === state.appearance.accent;
+          btn.classList.toggle('ring-white', active);
+          btn.classList.toggle('ring-transparent', !active);
+        });
+      }
+
+      function renderAdminInbox() {
+        const inboxEl = document.getElementById('adm-inbox-list');
+        if (!state.inbox.length) {
+          inboxEl.innerHTML = `<div class="p-8 rounded-xl hairline-all text-center text-sm text-muted-custom">No messages yet. Submit the Contact Form on the public site to test live inbox delivery.</div>`;
+          return;
+        }
+        inboxEl.innerHTML = state.inbox.map((msg, idx) => `
+          <div class="p-4 rounded-xl hairline-all space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-semibold text-sm">${escapeHtml(msg.name)} <span class="font-mono text-xs text-muted-custom">&lt;${escapeHtml(msg.email)}&gt;</span></div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono accent-soft-bg accent-text">${escapeHtml(msg.scope)}</span>
+                <span class="text-[11px] font-mono text-muted-custom">${escapeHtml(msg.date)}</span>
+                <button type="button" data-del-msg="${idx}" class="text-xs text-rose-400 font-mono ml-2">Delete</button>
+              </div>
+            </div>
+            <p class="text-sm text-muted-custom leading-relaxed">${escapeHtml(msg.message)}</p>
+          </div>
+        `).join('');
+
+        inboxEl.querySelectorAll('[data-del-msg]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-msg'));
+            state.inbox.splice(idx, 1);
+            saveState();
+            document.getElementById('admin-inbox-badge').textContent = state.inbox.length;
+            renderAdminInbox();
+          });
+        });
+      }
+
+      /* ==================== COMMAND PALETTE ==================== */
+      function openCmdPalette() {
+        const modal = document.getElementById('cmd-modal');
+        const input = document.getElementById('cmd-input');
+        modal.classList.remove('hidden');
+        input.value = '';
+        renderCmdResults('');
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function renderCmdResults(query) {
+        const q = query.trim().toLowerCase();
+        const commands = [
+          { label: 'Jump to Hero / Overview', meta: 'Section', action: () => jumpTo('#hero') },
+          { label: 'Jump to Selected Work', meta: 'Section', action: () => jumpTo('#work') },
+          { label: 'Jump to About & Timeline', meta: 'Section', action: () => jumpTo('#about') },
+          { label: 'Jump to Skills & Radar', meta: 'Section', action: () => jumpTo('#skills') },
+          { label: 'Jump to Contact Form', meta: 'Section', action: () => jumpTo('#contact') },
+          { label: 'Open Admin Studio Panel', meta: 'CMS', action: () => toggleAdminView('admin') },
+          { label: 'Toggle Light / Dark Editorial Theme', meta: 'Theme', action: () => toggleTheme() }
+        ].filter(c => !q || c.label.toLowerCase().includes(q) || c.meta.toLowerCase().includes(q));
+
+        const resEl = document.getElementById('cmd-results');
+        resEl.innerHTML = commands.map((c, idx) => `
+          <button type="button" data-cmd-idx="${idx}" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm hover:bg-white/10 transition-colors">
+            <span>${escapeHtml(c.label)}</span>
+            <span class="font-mono text-[11px] text-muted-custom">${escapeHtml(c.meta)}</span>
+          </button>
+        `).join('');
+
+        resEl.querySelectorAll('[data-cmd-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cmd = commands[Number(btn.getAttribute('data-cmd-idx'))];
+            document.getElementById('cmd-modal').classList.add('hidden');
+            cmd.action();
+          });
+        });
+      }
+
+      function jumpTo(hash) {
+        if (currentView === 'admin') toggleAdminView('public');
+        const target = document.querySelector(hash);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function toggleTheme() {
+        state.appearance.theme = state.appearance.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyAppearance();
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      /* ==================== EVENT WIRING ==================== */
+      function bindEvents() {
+        // Navigation & Header
+        document.getElementById('admin-toggle-btn').addEventListener('click', () => toggleAdminView());
+        document.getElementById('hero-admin-cta').addEventListener('click', () => toggleAdminView('admin'));
+        document.getElementById('footer-open-admin').addEventListener('click', () => toggleAdminView('admin'));
+        document.getElementById('admin-back-btn').addEventListener('click', () => toggleAdminView('public'));
+        document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+        document.getElementById('cmd-palette-btn').addEventListener('click', openCmdPalette);
+
+        // Mobile Menu
+        const mobileMenu = document.getElementById('mobile-menu');
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+          mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+          link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Case study modal
+        document.getElementById('modal-close-btn').addEventListener('click', () => {
+          document.getElementById('case-study-modal').classList.add('hidden');
+        });
+        document.getElementById('case-study-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'case-study-modal') e.target.classList.add('hidden');
+        });
+
+        // Command palette
+        document.getElementById('cmd-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'cmd-modal') e.target.classList.add('hidden');
+        });
+        document.getElementById('cmd-input').addEventListener('input', (e) => renderCmdResults(e.target.value));
+        window.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openCmdPalette();
+          } else if (e.key === 'Escape') {
+            document.getElementById('cmd-modal').classList.add('hidden');
+            document.getElementById('case-study-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.add('hidden');
+          }
+        });
+
+        // Confirm modal
+        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+        });
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+          if (pendingConfirmAction) pendingConfirmAction();
+        });
+
+        // Copy Email
+        document.getElementById('copy-email-btn').addEventListener('click', () => {
+          const email = state.profile.email;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(() => showToast('Email copied to clipboard', 'success')).catch(() => fallbackCopy(email));
+          } else {
+            fallbackCopy(email);
+          }
+        });
+
+        function fallbackCopy(text) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Email copied to clipboard', 'success');
+          } catch (e) {
+            showToast('Copy failed', 'error');
+          }
+          ta.remove();
+        }
+
+        // Contact Form Scope Chips
+        let selectedScope = 'AI & Systems';
+        document.querySelectorAll('.scope-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            selectedScope = chip.getAttribute('data-scope');
+            document.querySelectorAll('.scope-chip').forEach(c => {
+              const active = c === chip;
+              c.className = `scope-chip px-3 py-1.5 rounded-lg text-xs font-medium hairline-all ${active ? 'accent-soft-bg accent-text accent-border' : 'text-muted-custom'}`;
+            });
+          });
+        });
+
+        // Contact Form Submit
+        document.getElementById('contact-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const form = e.target;
+          const name = document.getElementById('cf-name').value.trim();
+          const email = document.getElementById('cf-email').value.trim();
+          const message = document.getElementById('cf-message').value.trim();
+          if (!name || !email || !message) return;
+          const btn = form.querySelector('[type="submit"]');
+          if (btn) btn.disabled = true;
+          try {
+            const r = await apiFetch('/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, scope: selectedScope, message }) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(j.error || 'Could not send');
+            form.reset();
+            showToast('Message sent. Thank you!', 'success');
+          } catch (err) { showToast(err.message || 'Could not send the message', 'error'); }
+          if (btn) btn.disabled = false;
+        });
+
+        // Admin Tab Switching
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab')));
+        });
+
+        // Admin Profile Inputs
+        const profileMap = {
+          'adm-name': 'name',
+          'adm-monogram': 'monogram',
+          'adm-role': 'role',
+          'adm-location': 'location',
+          'adm-availability': 'availability',
+          'adm-email': 'email',
+          'adm-headline': 'headline',
+          'adm-subheadline': 'subheadline'
+        };
+        Object.entries(profileMap).forEach(([elId, key]) => {
+          document.getElementById(elId).addEventListener('input', (e) => {
+            state.profile[key] = e.target.value;
+            saveState();
+          });
+        });
+
+        // Admin Photo Upload & Reset
+        document.getElementById('admin-photo-input').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          showToast('Uploading photo...');
+          uploadImage(file).then(url => {
+            state.profile.photo = url;
+            saveState();
+            document.getElementById('admin-photo-preview').src = url;
+            showToast('Portrait photo updated!', 'success');
+          }).catch(err => showToast(err.message || 'Upload failed', 'error'));
+        });
+        document.getElementById('admin-photo-reset').addEventListener('click', () => {
+          state.profile.photo = ORIGINAL_PHOTO;
+          saveState();
+          document.getElementById('admin-photo-preview').src = ORIGINAL_PHOTO;
+          showToast('Restored original studio portrait', 'success');
+        });
+
+        // Admin Add Project
+        document.getElementById('adm-add-project-btn').addEventListener('click', () => {
+          state.projects.unshift({
+            id: 'proj-' + Date.now(),
+            title: 'Untitled System',
+            category: 'AI & Systems',
+            year: String(new Date().getFullYear()),
+            client: 'Internal Lab',
+            shortDesc: 'Concise architectural summary revealed on hover.',
+            fullDesc: 'Detailed case study breakdown describing system architecture, trade-offs, and measurable outcomes.',
+            impact: 'New Launch',
+            tech: ['TypeScript', 'WebGL'],
+            image: "/assets/img-2.jpg",
+            liveUrl: 'https://example.com',
+            repoUrl: 'https://github.com'
+          });
+          saveState();
+          document.getElementById('admin-projects-badge').textContent = state.projects.length;
+          renderAdminProjects();
+          showToast('New project added', 'success');
+        });
+
+        // Admin About Inputs
+        document.getElementById('adm-quote').addEventListener('input', (e) => {
+          state.about.quote = e.target.value;
+          saveState();
+        });
+        document.getElementById('adm-bio').addEventListener('input', (e) => {
+          state.about.bio = e.target.value;
+          saveState();
+        });
+        document.getElementById('adm-add-timeline-btn').addEventListener('click', () => {
+          state.about.timeline.unshift({
+            id: 'tl-' + Date.now(),
+            period: '2026 — Present',
+            role: 'Advisory Architect',
+            org: 'Stealth Venture',
+            summary: 'Advising engineering leadership on AI systems and frontend architecture.'
+          });
+          saveState();
+          renderAdminAbout();
+        });
+
+        // Admin Add Skill Group
+        document.getElementById('adm-add-skillgroup-btn').addEventListener('click', () => {
+          state.skills.groups.push({
+            id: 'sg-' + Date.now(),
+            title: 'New Capability',
+            items: ['Rust', 'WebAssembly']
+          });
+          saveState();
+          renderAdminSkills();
+        });
+
+        // Admin Appearance
+        document.getElementById('adm-theme-dark').addEventListener('click', () => {
+          state.appearance.theme = 'dark';
+          saveState();
+          applyAppearance();
+        });
+        document.getElementById('adm-theme-light').addEventListener('click', () => {
+          state.appearance.theme = 'light';
+          saveState();
+          applyAppearance();
+        });
+        document.querySelectorAll('#adm-accent-swatches button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.appearance.accent = btn.getAttribute('data-accent');
+            saveState();
+            applyAppearance();
+            renderAdminAppearance();
+          });
+        });
+        document.getElementById('adm-fx-webgl').addEventListener('change', (e) => {
+          state.appearance.fxWebgl = e.target.checked;
+          saveState();
+          applyAppearance();
+        });
+        document.getElementById('adm-fx-cursor').addEventListener('change', (e) => {
+          state.appearance.fxCursor = e.target.checked;
+          saveState();
+          applyAppearance();
+        });
+        document.getElementById('adm-fx-tilt').addEventListener('change', (e) => {
+          state.appearance.fxTilt = e.target.checked;
+          saveState();
+        });
+
+        // Admin Clear Inbox
+        document.getElementById('adm-clear-inbox-btn').addEventListener('click', () => {
+          state.inbox = [];
+          saveState();
+          document.getElementById('admin-inbox-badge').textContent = 0;
+          renderAdminInbox();
+          showToast('Inbox cleared');
+        });
+
+        // Admin Export / Import / Reset
+        document.getElementById('admin-export-btn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'portfolio-config.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Exported portfolio-config.json', 'success');
+        });
+
+        document.getElementById('admin-import-input').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed.profile || !Array.isArray(parsed.projects)) throw new Error('Invalid schema');
+              state = parsed;
+              saveState();
+              applyAppearance();
+              renderAdminAll();
+              showToast('Portfolio JSON imported!', 'success');
+            } catch (err) {
+              showToast('Invalid JSON configuration file', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('admin-reset-btn').addEventListener('click', () => {
+          openConfirm('Reset Portfolio to Defaults?', 'This will restore all default text, projects, skills, and your original portrait photo.', () => {
+            state = deepClone(DEFAULT_DATA);
+            saveState();
+            applyAppearance();
+            renderAdminAll();
+            showToast('Restored default configuration', 'success');
+          });
+        });
+
+        // Scroll Progress + Cursor Spotlight + 3D Portrait Tilt
+        window.addEventListener('scroll', () => {
+          const docH = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+          document.getElementById('scroll-progress').style.width = `${pct}%`;
+        }, { passive: true });
+
+        const spotlight = document.getElementById('cursor-spotlight');
+        window.addEventListener('pointermove', (e) => {
+          if (!state.appearance.fxCursor) return;
+          spotlight.style.left = `${e.clientX}px`;
+          spotlight.style.top = `${e.clientY}px`;
+        }, { passive: true });
+
+        const tiltCard = document.getElementById('portrait-tilt-card');
+        if (tiltCard) {
+          tiltCard.addEventListener('pointermove', (e) => {
+            if (!state.appearance.fxTilt) return;
+            const rect = tiltCard.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            tiltCard.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+          });
+          tiltCard.addEventListener('pointerleave', () => {
+            tiltCard.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
+          });
+        }
+      }
+
+      function initScrollObserver() {
+        const els = document.querySelectorAll('.reveal-up');
+        if (!('IntersectionObserver' in window)) {
+          els.forEach(el => el.classList.add('is-visible'));
+          return;
+        }
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        els.forEach(el => obs.observe(el));
+      }
+
+      function startClock() {
+        const clockEl = document.getElementById('footer-clock');
+        const tick = () => {
+          if (clockEl) clockEl.textContent = new Date().toLocaleTimeString([], { hour12: false });
+        };
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      const initApp = () => {
+        bindEvents();
+        renderPublic();
+        applyAppearance();
+        initThreeHero();
+        initScrollObserver();
+        startClock();
+            ready = true;
+      if (location.hash === '#admin') { if (isAdmin) toggleAdminView('admin'); else openLogin(); }
+    };
+      if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initApp); else initApp();
+
+    })();
+  </script>
+</body>
+</html>
